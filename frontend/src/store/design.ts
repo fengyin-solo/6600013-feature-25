@@ -25,6 +25,7 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
   palette: THEMES[0].colors,
   width: 800,
   height: 1000,
+  exportScale: 1,
   svgContent: '',
   setParam: (key, value) => set({ [key]: value } as any),
   setPattern: (p) => set({ pattern: p }),
@@ -43,21 +44,25 @@ export const useDesignStore = create<DesignStore>((set, get) => ({
     URL.revokeObjectURL(url)
   },
   exportPng: () => {
-    const { svgContent, width, height } = get()
+    const { svgContent, width, height, exportScale, seed } = get()
     const canvas = document.createElement('canvas')
-    canvas.width = width; canvas.height = height
+    canvas.width = width * exportScale
+    canvas.height = height * exportScale
     const ctx = canvas.getContext('2d')!
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
     const img = new Image()
-    const svgBlob = new Blob([svgContent], { type: 'image/svg+xml' })
+    const svgBlob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' })
     const url = URL.createObjectURL(svgBlob)
     img.onload = () => {
-      ctx.drawImage(img, 0, 0)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
       URL.revokeObjectURL(url)
       canvas.toBlob(blob => {
         const a = document.createElement('a')
         a.href = URL.createObjectURL(blob!)
-        a.download = `art-${get().seed}.png`; a.click()
-      })
+        a.download = `art-${seed}@${exportScale}x.png`; a.click()
+        URL.revokeObjectURL(a.href)
+      }, 'image/png', 1.0)
     }
     img.src = url
   },

@@ -91,6 +91,19 @@ export default function Sidebar() {
           onChange={e => store.setParam('opacity', Number(e.target.value))} className="w-full accent-pink-500" />
       </div>
 
+      {/* Export Scale */}
+      <div>
+        <label className="text-xs text-gray-400 block mb-1">导出倍率: {store.exportScale}x ({store.width * store.exportScale}×{store.height * store.exportScale})</label>
+        <div className="grid grid-cols-4 gap-2">
+          {[1, 2, 3, 4].map(s => (
+            <button key={s} onClick={() => store.setParam('exportScale', s)}
+              className={`py-1.5 rounded text-xs font-medium ${store.exportScale === s ? 'bg-indigo-600' : 'bg-gray-700 hover:bg-gray-600'}`}>
+              {s}x
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Export */}
       <div className="flex gap-2 mt-2">
         <button onClick={() => store.exportSvg()} className="flex-1 py-2 bg-teal-600 rounded text-sm font-medium">⬇ SVG</button>
